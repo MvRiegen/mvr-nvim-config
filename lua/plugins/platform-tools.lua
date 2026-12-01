@@ -16,7 +16,7 @@ local function notify_platform_tools_updated()
 end
 
 local function is_valid_jar(path)
-  local uv = (vim.uv or vim.loop)
+  local uv = vim.uv
   local stat = uv.fs_stat(path)
   if not stat or (stat.size or 0) < 1024 then
     return false
@@ -36,7 +36,7 @@ end
 local function download(url, out, sync, on_success)
   local tmp = out .. ".part"
   if vim.fn.filereadable(tmp) == 1 then
-    (vim.uv or vim.loop).fs_unlink(tmp)
+    vim.uv.fs_unlink(tmp)
   end
 
   local cmd
@@ -51,7 +51,7 @@ local function download(url, out, sync, on_success)
 
   local function finalize(ok)
     if ok and is_valid_jar(tmp) then
-      local uv = (vim.uv or vim.loop)
+      local uv = vim.uv
       uv.fs_rename(tmp, out)
       if on_success then
         on_success(out)
@@ -59,7 +59,7 @@ local function download(url, out, sync, on_success)
       return true
     end
     if vim.fn.filereadable(tmp) == 1 then
-      (vim.uv or vim.loop).fs_unlink(tmp)
+      vim.uv.fs_unlink(tmp)
     end
     return false
   end
@@ -81,7 +81,7 @@ local function install_lemminx(cfg, sync)
     return
   end
   if vim.fn.filereadable(jar_path) == 1 then
-    (vim.uv or vim.loop).fs_unlink(jar_path)
+    vim.uv.fs_unlink(jar_path)
   end
   ensure_dir(cfg.lemminx_dir)
   local urls = cfg.lemminx_urls or cfg.lemminx_url or {}
@@ -139,7 +139,7 @@ local function link_clangd(cfg)
     return
   end
 
-  local ok, err = (vim.uv or vim.loop).fs_symlink(target, link_path)
+  local ok, err = vim.uv.fs_symlink(target, link_path)
   if not ok then
     vim.notify("platform-tools: failed to link clangd: " .. tostring(err), vim.log.levels.WARN)
     return

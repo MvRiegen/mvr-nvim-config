@@ -10,7 +10,7 @@ function M.is_arm64_machine(machine)
 end
 
 local function machine_arch()
-  local uv = vim.uv or vim.loop
+  local uv = vim.uv
   if not uv or type(uv.os_uname) ~= "function" then
     return ""
   end
@@ -23,7 +23,7 @@ local function machine_arch()
 end
 
 local function system_name()
-  local uv = vim.uv or vim.loop
+  local uv = vim.uv
   if not uv or type(uv.os_uname) ~= "function" then
     return ""
   end

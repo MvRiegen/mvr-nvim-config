@@ -35,13 +35,13 @@ describe("plugins.conform", function()
       end,
     }, function()
       local original_buf_get_name = vim.api.nvim_buf_get_name
-      local original_fs_stat = vim.loop.fs_stat
+      local original_fs_stat = vim.uv.fs_stat
 
       vim.api.nvim_buf_get_name = function(...)
         ignore_args(...)
         return "large.lua"
       end
-      vim.loop.fs_stat = function(...)
+      vim.uv.fs_stat = function(...)
         ignore_args(...)
         return { size = 512 * 1024 + 1 }
       end
@@ -52,7 +52,7 @@ describe("plugins.conform", function()
       local result = spec.opts.format_on_save(1)
 
       vim.api.nvim_buf_get_name = original_buf_get_name
-      vim.loop.fs_stat = original_fs_stat
+      vim.uv.fs_stat = original_fs_stat
 
       -- then
       assert.is_nil(result)
@@ -70,14 +70,14 @@ describe("plugins.conform", function()
       end,
     }, function()
       local original_buf_get_name = vim.api.nvim_buf_get_name
-      local original_fs_stat = vim.loop.fs_stat
+      local original_fs_stat = vim.uv.fs_stat
 
       vim.api.nvim_buf_get_name = function(...)
         ignore_args(...)
         return "small.lua"
       end
 
-      vim.loop.fs_stat = function(...)
+      vim.uv.fs_stat = function(...)
         ignore_args(...)
         return { size = 512 * 1024 }
       end
@@ -87,10 +87,10 @@ describe("plugins.conform", function()
       local result = spec.opts.format_on_save(1)
 
       vim.api.nvim_buf_get_name = original_buf_get_name
-      vim.loop.fs_stat = original_fs_stat
+      vim.uv.fs_stat = original_fs_stat
 
       -- then
-      assert.are.same({ timeout_ms = 2000, lsp_fallback = true }, result)
+      assert.are.same({ timeout_ms = 2000, lsp_format = "fallback" }, result)
     end)
   end)
 
@@ -105,13 +105,13 @@ describe("plugins.conform", function()
       end,
     }, function()
       local original_buf_get_name = vim.api.nvim_buf_get_name
-      local original_fs_stat = vim.loop.fs_stat
+      local original_fs_stat = vim.uv.fs_stat
 
       vim.api.nvim_buf_get_name = function(...)
         ignore_args(...)
         return "missing.lua"
       end
-      vim.loop.fs_stat = function(...)
+      vim.uv.fs_stat = function(...)
         ignore_args(...)
         return nil
       end
@@ -121,10 +121,10 @@ describe("plugins.conform", function()
       local result = spec.opts.format_on_save(1)
 
       vim.api.nvim_buf_get_name = original_buf_get_name
-      vim.loop.fs_stat = original_fs_stat
+      vim.uv.fs_stat = original_fs_stat
 
       -- then
-      assert.are.same({ timeout_ms = 2000, lsp_fallback = true }, result)
+      assert.are.same({ timeout_ms = 2000, lsp_format = "fallback" }, result)
     end)
   end)
 
