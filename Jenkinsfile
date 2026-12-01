@@ -48,6 +48,7 @@ pipeline {
             }
             steps {
                 sh 'nvim --headless -u NONE -l tests/check_lockfile.lua lazy-lock.json'
+                sh 'stylua --check init.lua lua tests'
                 script {
                     def status = sh(returnStatus: true, script: '''
                         set +e

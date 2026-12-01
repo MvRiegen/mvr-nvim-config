@@ -25,6 +25,7 @@ IMAGE_CMD := docker build -q -t $(CI_IMAGE) - < Dockerfile.ci
 DOCKER_RUN := MSYS_NO_PATHCONV=1 docker run --rm -v "$(CURDIR):/work" -w /work $(CI_IMAGE)
 
 LUACHECK := $(DOCKER_RUN) luacheck
+STYLUA := $(DOCKER_RUN) stylua
 LOCKFILE_CMD := $(DOCKER_RUN) nvim --headless -u NONE -l tests/check_lockfile.lua lazy-lock.json
 # LuaLS resolves $VIMRUNTIME in .luarc.json; ask the container's nvim for it.
 LUALS_CMD := $(DOCKER_RUN) sh -ec 'export VIMRUNTIME="$$(nvim --clean --headless +"lua io.write(vim.env.VIMRUNTIME)" +q)"; \
@@ -52,6 +53,7 @@ MASON_BIN := $(HOME)/.local/share/nvim/mason/bin
 NVIM ?= nvim
 LUACHECK ?= $(or $(shell command -v luacheck),$(wildcard $(HOME)/.luarocks/bin/luacheck),$(MASON_BIN)/luacheck)
 LUALS ?= $(or $(shell command -v lua-language-server),$(MASON_BIN)/lua-language-server)
+STYLUA ?= $(or $(shell command -v stylua),$(MASON_BIN)/stylua)
 VIMRUNTIME ?= $(shell $(NVIM) --clean --headless +'lua io.write(vim.env.VIMRUNTIME)' +q)
 LUALS_CMD = VIMRUNTIME="$(VIMRUNTIME)" $(LUALS) $(LUALS_ARGS)
 
@@ -62,9 +64,9 @@ TEST_CMD := $(NVIM) --headless -u $(MINIMAL_INIT) -c "$(UNIT_CMD)"
 
 endif
 
-.PHONY: all test lint lockfile luals image clean
+.PHONY: all test lint format lockfile luals image clean
 
-all: lockfile lint luals test
+all: lockfile format lint luals test
 
 image:
 	$(IMAGE_CMD)
@@ -74,6 +76,10 @@ lockfile: image
 
 lint: image
 	$(LUACHECK) lua/ tests/ --config .luacheckrc
+
+# Check only; run `stylua init.lua lua tests` to fix.
+format: image
+	$(STYLUA) --check init.lua lua tests
 
 luals: image
 	$(LUALS_CMD)

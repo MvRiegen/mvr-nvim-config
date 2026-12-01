@@ -1,6 +1,7 @@
 FROM anatolelucet/neovim:latest-bookworm@sha256:9f9ad368b750dbfdee108c9e0fce316fdb2f69e5c08131fd8062b6e437c59518
 
 ARG LUALS_VERSION=3.19.2
+ARG STYLUA_VERSION=2.6.0
 
 RUN apt-get update -qq \
  && apt-get install -y -qq --no-install-recommends \
@@ -9,11 +10,12 @@ RUN apt-get update -qq \
      curl \
      git \
      luarocks \
+     unzip \
  && luarocks install luacheck \
  && set -eux; \
     case "$(uname -m)" in \
-      x86_64) luals_arch="x64" ;; \
-      aarch64|arm64) luals_arch="arm64" ;; \
+      x86_64) luals_arch="x64"; stylua_arch="x86_64" ;; \
+      aarch64|arm64) luals_arch="arm64"; stylua_arch="aarch64" ;; \
       *) echo "unsupported architecture: $(uname -m)" >&2; exit 1 ;; \
     esac; \
     curl -fsSL \
@@ -24,5 +26,11 @@ RUN apt-get update -qq \
     # LuaLS writes generated meta files on first run; allow arbitrary CI UID to write there.
     install -d -m 0777 /opt/lua-language-server/meta; \
     ln -s /opt/lua-language-server/bin/lua-language-server /usr/local/bin/lua-language-server; \
-    rm /tmp/lua-language-server.tar.gz \
+    rm /tmp/lua-language-server.tar.gz; \
+    curl -fsSL \
+      "https://github.com/JohnnyMorganz/StyLua/releases/download/v${STYLUA_VERSION}/stylua-linux-${stylua_arch}.zip" \
+      -o /tmp/stylua.zip; \
+    unzip -q /tmp/stylua.zip -d /usr/local/bin; \
+    chmod 0755 /usr/local/bin/stylua; \
+    rm /tmp/stylua.zip \
  && rm -rf /var/lib/apt/lists/*

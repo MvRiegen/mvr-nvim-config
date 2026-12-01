@@ -7,8 +7,9 @@ steps.
 ## Commands
 
 ```sh
-make all       # lockfile + lint + luals + test
+make all       # lockfile + format + lint + luals + test
 make lockfile  # lazy-lock.json: valid JSON, no conflict markers, pinned
+make format    # stylua --check init.lua lua tests
 make lint      # luacheck lua/ tests/
 make luals     # lua-language-server --check (Warning level, .luarc.json)
 make test      # plenary-busted over tests/unit (tests/minimal_init.lua)
@@ -36,11 +37,12 @@ make test      # plenary-busted over tests/unit (tests/minimal_init.lua)
   Makefile and Jenkinsfile set `VIMRUNTIME` from `nvim` before running LuaLS;
   a bare `lua-language-server --check` without it misses most type errors.
 - Formatting: stylua (`.stylua.toml`: 120 cols, 2-space indent, double
-  quotes).
+  quotes), checked by `make format` and CI. Fix with
+  `stylua init.lua lua tests`.
 - CI (`Jenkinsfile`) does not use the Makefile. It runs the same tools
-  directly inside `Dockerfile.ci` (lockfile check, lint, LuaLS, unit tests),
-  then a headless startup check on Linux amd64/arm64 and Windows. Keep the
-  Makefile docker commands and the Jenkinsfile stages in sync when changing
+  directly inside `Dockerfile.ci` (lockfile and format check, lint, LuaLS, unit
+  tests), then a headless startup check on Linux amd64/arm64 and Windows. Keep
+  the Makefile docker commands and the Jenkinsfile stages in sync when changing
   either.
 
 ## Architecture

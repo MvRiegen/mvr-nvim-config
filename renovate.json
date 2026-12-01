@@ -29,6 +29,20 @@
       "packageNameTemplate": "LuaLS/lua-language-server",
       "datasourceTemplate": "github-releases",
       "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^Dockerfile\\.ci$/"
+      ],
+      "matchStrings": [
+        "ARG STYLUA_VERSION=(?<currentValue>[^\\s]+)"
+      ],
+      "depNameTemplate": "JohnnyMorganz/StyLua",
+      "packageNameTemplate": "JohnnyMorganz/StyLua",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$",
+      "versioningTemplate": "semver"
     }
   ]
 }
