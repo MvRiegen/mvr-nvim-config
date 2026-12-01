@@ -94,13 +94,18 @@ function M.filter_tools(tools, npm_tools, has_npm, has_package)
   return out
 end
 
+--- Overrides for install_sync, mainly for tests.
+---@class MasonSyncInstallOpts
+---@field log fun(msg: string)|nil progress logger
+---@field wait function|nil vim.wait replacement
+---@field cmd fun(command: string)|nil vim.cmd replacement
+
 --- Installs missing and outdated packages synchronously. Shared by the
 --- MasonLspInstallSync and MasonToolsInstallSync commands; call
 --- refresh_registry first so version checks see current data.
---- opts: log (function), wait (vim.wait), cmd (vim.cmd); for tests.
 --- Returns the package specs passed to `MasonInstall --sync`.
 ---@param packages string[]
----@param opts? { log?: fun(msg: string), wait?: function, cmd?: fun(command: string) }
+---@param opts? MasonSyncInstallOpts
 ---@return string[]
 function M.install_sync(registry, packages, opts)
   opts = opts or {}
