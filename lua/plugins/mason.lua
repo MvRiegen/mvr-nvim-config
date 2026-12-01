@@ -27,6 +27,8 @@ return {
   {
     "williamboman/mason.nvim",
     event = "VimEnter",
+    -- Headless `+MasonUpdate` (update script) runs before VimEnter.
+    cmd = { "Mason", "MasonInstall", "MasonUninstall", "MasonUninstallAll", "MasonUpdate", "MasonLog" },
     config = function()
       require("mason").setup({
         max_concurrent_installers = 1,
