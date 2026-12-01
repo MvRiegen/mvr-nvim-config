@@ -5,10 +5,12 @@
     {
       "customType": "regex",
       "managerFilePatterns": [
-        "/^Jenkinsfile$/"
+        "/^Jenkinsfile$/",
+        "/^Makefile$/"
       ],
       "matchStrings": [
-        "git -C \"\\$PLENARY_PATH\" checkout --quiet (?<currentDigest>[a-f0-9]{40})"
+        "git -C \"\\$PLENARY_PATH\" checkout --quiet (?<currentDigest>[a-f0-9]{40})",
+        "PLENARY_REV := (?<currentDigest>[a-f0-9]{40})"
       ],
       "currentValueTemplate": "master",
       "depNameTemplate": "plenary.nvim",
