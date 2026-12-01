@@ -3,11 +3,9 @@ return {
   dependencies = {
     "nvim-lua/plenary.nvim", -- required
     "sindrets/diffview.nvim", -- optional - Diff integration
-
-    -- Only one of these is needed.
-    "nvim-telescope/telescope.nvim", -- optional
-    "ibhagwan/fzf-lua", -- optional
-    "echasnovski/mini.pick", -- optional
+    -- Picker integration. Do not add fzf-lua or mini.pick here: lazy.nvim would
+    -- install them and the automated update would push them into the lockfile.
+    "nvim-telescope/telescope.nvim",
   },
   config = true,
   keys = {
