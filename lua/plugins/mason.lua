@@ -9,8 +9,10 @@ local lua_ls_setup = {
         globals = { "vim" },
       },
       workspace = {
-        -- Make the server aware of Neovim runtime files
-        library = vim.api.nvim_get_runtime_file("", true),
+        -- Neovim runtime and libuv types. A fixed list instead of every runtime
+        -- path: cheap to build and keeps lua_ls from indexing unrelated files.
+        library = { vim.env.VIMRUNTIME, "${3rd}/luv/library" },
+        checkThirdParty = false,
       },
     },
   },
