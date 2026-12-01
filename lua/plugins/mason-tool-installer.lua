@@ -4,7 +4,8 @@ local mason_sync = require("config.mason_sync")
 return {
   "WhoIsSethDaniel/mason-tool-installer.nvim",
   dependencies = { "williamboman/mason.nvim" },
-  lazy = false,
+  event = "VeryLazy",
+  cmd = { "MasonToolsInstallSync" },
   config = function()
     local function log_line(msg)
       local path = vim.fn.stdpath("state") .. "/mason-tools-sync.log"
@@ -115,7 +116,13 @@ return {
 
     local mti = require("mason-tool-installer")
     -- The plugin's own VimEnter hook must not run before the tool list is known.
-    mti.setup({ auto_update = false, run_on_start = false })
+    -- The tool list holds Mason package names, so the mason-lspconfig name
+    -- mapping is not needed; it would also force-load mason-lspconfig early.
+    mti.setup({
+      auto_update = false,
+      run_on_start = false,
+      integrations = { ["mason-lspconfig"] = false },
+    })
 
     -- Filtering via registry.has_package needs a refreshed registry. Refresh it
     -- asynchronously so startup never blocks on the network, then install.

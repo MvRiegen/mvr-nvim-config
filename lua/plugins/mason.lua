@@ -42,7 +42,9 @@ return {
   {
     "williamboman/mason-lspconfig.nvim",
     dependencies = { "williamboman/mason.nvim", "neovim/nvim-lspconfig" },
-    event = "VimEnter",
+    -- Loading the Mason registry takes ~50ms; do it after the first redraw.
+    -- vim.lsp.enable() still attaches to buffers opened before that.
+    event = "VeryLazy",
     cmd = { "MasonLspInstallSync" },
     config = function()
       local lsp = vim.lsp
