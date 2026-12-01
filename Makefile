@@ -12,6 +12,8 @@ UNIT_CMD := PlenaryBustedDirectory tests/unit { minimal_init = '$(MINIMAL_INIT)'
 REPORTS := luacheck.xml luacheck.log luacheck-checkstyle.xml luals.log luals-checkstyle.xml \
 	unit.log unit-results.xml .nvimlog
 
+LUALS_ARGS := --check . --checklevel=Warning --configpath=.luarc.json
+
 # Each mode only sets the commands below; the targets are defined once further down.
 ifeq ($(USE_DOCKER),1)
 
@@ -24,7 +26,9 @@ DOCKER_RUN := MSYS_NO_PATHCONV=1 docker run --rm -v "$(CURDIR):/work" -w /work $
 
 LUACHECK := $(DOCKER_RUN) luacheck
 LOCKFILE_CMD := $(DOCKER_RUN) nvim --headless -u NONE -l tests/check_lockfile.lua lazy-lock.json
-LUALS := $(DOCKER_RUN) lua-language-server
+# LuaLS resolves $VIMRUNTIME in .luarc.json; ask the container's nvim for it.
+LUALS_CMD := $(DOCKER_RUN) sh -ec 'export VIMRUNTIME="$$(nvim --clean --headless +"lua io.write(vim.env.VIMRUNTIME)" +q)"; \
+	exec lua-language-server $(LUALS_ARGS)'
 
 # The script below is single-quoted for sh, so the unit command needs double quotes inside.
 DOCKER_UNIT_CMD := PlenaryBustedDirectory tests/unit { minimal_init = \"$(MINIMAL_INIT)\" }
@@ -48,6 +52,8 @@ MASON_BIN := $(HOME)/.local/share/nvim/mason/bin
 NVIM ?= nvim
 LUACHECK ?= $(or $(shell command -v luacheck),$(wildcard $(HOME)/.luarocks/bin/luacheck),$(MASON_BIN)/luacheck)
 LUALS ?= $(or $(shell command -v lua-language-server),$(MASON_BIN)/lua-language-server)
+VIMRUNTIME ?= $(shell $(NVIM) --clean --headless +'lua io.write(vim.env.VIMRUNTIME)' +q)
+LUALS_CMD = VIMRUNTIME="$(VIMRUNTIME)" $(LUALS) $(LUALS_ARGS)
 
 # No image needed locally; an empty recipe line runs nothing.
 IMAGE_CMD :=
@@ -70,7 +76,7 @@ lint: image
 	$(LUACHECK) lua/ tests/ --config .luacheckrc
 
 luals: image
-	$(LUALS) --check . --checklevel=Warning --configpath=.luarc.json
+	$(LUALS_CMD)
 
 test: image
 	$(TEST_CMD)

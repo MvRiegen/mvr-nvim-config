@@ -32,6 +32,9 @@ make test      # plenary-busted over tests/unit (tests/minimal_init.lua)
     -c "PlenaryBustedFile tests/unit/tooling_spec.lua"
   ```
 
+- `.luarc.json` loads the Neovim type definitions from `$VIMRUNTIME/lua`. The
+  Makefile and Jenkinsfile set `VIMRUNTIME` from `nvim` before running LuaLS;
+  a bare `lua-language-server --check` without it misses most type errors.
 - Formatting: stylua (`.stylua.toml`: 120 cols, 2-space indent, double
   quotes).
 - CI (`Jenkinsfile`) does not use the Makefile. It runs the same tools

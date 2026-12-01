@@ -81,6 +81,8 @@ pipeline {
             steps {
                 script {
                     def status = sh(returnStatus: true, script: '''
+                        # .luarc.json references $VIMRUNTIME for the Neovim type definitions.
+                        export VIMRUNTIME="$(nvim --clean --headless +'lua io.write(vim.env.VIMRUNTIME)' +q)"
                         set +e
                         lua-language-server --check . --checklevel=Warning --configpath=.luarc.json > luals.log 2>&1
                         LUALS_STATUS=$?

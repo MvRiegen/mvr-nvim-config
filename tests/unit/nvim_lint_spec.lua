@@ -1,3 +1,5 @@
+-- The specs stub vim.* functions on purpose.
+---@diagnostic disable: duplicate-set-field
 local test_file = debug.getinfo(1, "S").source:sub(2)
 local root = vim.fn.fnamemodify(test_file, ":p:h:h:h")
 
