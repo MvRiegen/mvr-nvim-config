@@ -5,8 +5,9 @@ Personal Neovim config (Neovim 0.12+, lazy.nvim). The repo root is the config di
 ## Commands
 
 ```sh
-make all     # lint + luals + test
+make all     # lockfile + lint + luals + test
 make test    # plenary-busted over tests/unit using tests/minimal_init.lua
+make lockfile # tests/check_lockfile.lua: lazy-lock.json is valid JSON, no conflict markers, pinned commits
 make lint    # luacheck lua/ tests/
 make luals   # lua-language-server --check (Warning level, .luarc.json)
 ```
@@ -31,6 +32,7 @@ make luals   # lua-language-server --check (Warning level, .luarc.json)
 ## Tests
 
 - Specs live in `tests/unit/*_spec.lua`. They load modules with `dofile(root .. "/lua/...")` or `require`, so cover new `config/` logic by stubbing `vim.*` and injecting inputs. Plugin specs under `lua/plugins/` are exercised the same way.
+- `tests/check_lockfile.lua` validates `lazy-lock.json` (run via `nvim -l`, unit-tested in `check_lockfile_spec.lua`).
 - `tests/plenary_to_junit.lua` and `tests/checkstyle_from_log.lua` convert output for Jenkins reports.
 - `.luacheckrc` declares the globals `vim`, `describe`, and `it`, and ignores `_*` names.
 

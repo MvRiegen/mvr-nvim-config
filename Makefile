@@ -23,6 +23,7 @@ IMAGE_CMD := docker build -q -t $(CI_IMAGE) - < Dockerfile.ci
 DOCKER_RUN := MSYS_NO_PATHCONV=1 docker run --rm -v "$(CURDIR):/work" -w /work $(CI_IMAGE)
 
 LUACHECK := $(DOCKER_RUN) luacheck
+LOCKFILE_CMD := $(DOCKER_RUN) nvim --headless -u NONE -l tests/check_lockfile.lua lazy-lock.json
 LUALS := $(DOCKER_RUN) lua-language-server
 
 # The script below is single-quoted for sh, so the unit command needs double quotes inside.
@@ -50,16 +51,20 @@ LUALS ?= $(or $(shell command -v lua-language-server),$(MASON_BIN)/lua-language-
 
 # No image needed locally; an empty recipe line runs nothing.
 IMAGE_CMD :=
+LOCKFILE_CMD := $(NVIM) --headless -u NONE -l tests/check_lockfile.lua lazy-lock.json
 TEST_CMD := $(NVIM) --headless -u $(MINIMAL_INIT) -c "$(UNIT_CMD)"
 
 endif
 
-.PHONY: all test lint luals image clean
+.PHONY: all test lint lockfile luals image clean
 
-all: lint luals test
+all: lockfile lint luals test
 
 image:
 	$(IMAGE_CMD)
+
+lockfile: image
+	$(LOCKFILE_CMD)
 
 lint: image
 	$(LUACHECK) lua/ tests/ --config .luacheckrc
