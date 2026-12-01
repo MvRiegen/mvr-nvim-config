@@ -1,8 +1,8 @@
 {
   "[lua]": {
     "editor.defaultFormatter": "JohnnyMorganz.stylua",
-    "editor.formatOnSave": true,
-    
+    "editor.formatOnSave": true
+
   },
   "chat.useAgentsMdFile": true,
 	"github.copilot.chat.commitMessageGeneration.instructions": [
