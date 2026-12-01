@@ -113,7 +113,6 @@ return {
         capabilities = cmp_lsp.default_capabilities(capabilities)
       end
       local function on_attach(client, bufnr)
-        -- nvim-navic attaches itself via `lsp.auto_attach` (lua/plugins/navic.lua).
         local map = function(mode, lhs, rhs, desc)
           vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, desc = desc })
         end

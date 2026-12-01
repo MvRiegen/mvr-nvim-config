@@ -9,14 +9,6 @@ local function diff_source()
   end
 end
 
-local function navic_location()
-  local ok, navic = pcall(require, "nvim-navic")
-  if not ok then
-    return ""
-  end
-  return navic.get_location()
-end
-
 local function tooling_status()
   local ft = vim.bo.filetype
   if ft == "" then
@@ -117,7 +109,8 @@ local config = function()
         { "diff", source = diff_source },
         "diagnostics",
       },
-      lualine_c = { navic_location },
+      -- Path relative to cwd; the symbol breadcrumbs live in dropbar's winbar.
+      lualine_c = { { "filename", path = 1 } },
       lualine_x = { tooling_status, lsp_versions, "encoding", line_ending, "filetype" },
       lualine_y = { "progress" },
       lualine_z = { "location" },
