@@ -58,9 +58,14 @@ make test      # plenary-busted over tests/unit (tests/minimal_init.lua)
     `filter_mason_tools` drops tools unsupported on arm64, FreeBSD, or Windows
     without MSVC `cl`. `conform.lua`, `nvim-lint.lua`,
     `mason-tool-installer.lua`, and `mason.lua` all read from it.
-  - `mason_sync.lua`, `session_manager.lua`, and `startup.lua` (clean-session
-    flags `vim.g.no_session_autoload` / `NVIM_NO_SESSION`) support the
-    matching plugin specs.
+  - `lsp_servers.lua` selects the LSP servers (npm, Java, Linux arm64,
+    FreeBSD, low memory) and maps them to Mason packages for `mason.lua`.
+  - `mason_sync.lua` implements the blocking install/update behind
+    `:MasonLspInstallSync` and `:MasonToolsInstallSync`, used by the headless
+    update script.
+  - `session_manager.lua` and `startup.lua` (clean-session flags
+    `vim.g.no_session_autoload` / `NVIM_NO_SESSION`) support the matching
+    plugin specs.
 - `lua/plugins/platform-tools.lua` installs tools that Mason can't provide on
   Linux arm64 (lemminx, clangd), exposed via `:PlatformToolsInstallSync`.
 - Per-project overrides go through neoconf.nvim.

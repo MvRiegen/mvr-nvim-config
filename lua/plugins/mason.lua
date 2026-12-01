@@ -18,6 +18,7 @@ local lua_ls_setup = {
   },
 }
 
+local lsp_servers = require("config.lsp_servers")
 local mason_sync = require("config.mason_sync")
 local tooling = require("config.tooling")
 
@@ -49,46 +50,10 @@ return {
     config = function()
       local lsp = vim.lsp
       local mason_lspconfig = require("mason-lspconfig")
-      local uv = vim.uv or vim.loop
       -- Only Linux arm64 needs the clangd/lemminx workarounds; Apple Silicon gets Mason builds.
       local is_aarch64 = tooling.is_linux_arm64()
       local is_freebsd = tooling.is_freebsd()
-      local four_gib = 4 * 1024 * 1024 * 1024
-
-      local function read_text(path, max_bytes)
-        local fd = uv.fs_open(path, "r", 438)
-        if not fd then
-          return nil
-        end
-        local data = uv.fs_read(fd, max_bytes or 4096, 0)
-        uv.fs_close(fd)
-        if type(data) ~= "string" then
-          return nil
-        end
-        return data:gsub("%z", "")
-      end
-
-      local function total_memory_bytes()
-        if type(uv.get_total_memory) == "function" then
-          local total = uv.get_total_memory()
-          if type(total) == "number" and total > 0 then
-            return total
-          end
-        end
-        local meminfo = read_text("/proc/meminfo", 4096)
-        if not meminfo then
-          return nil
-        end
-        local kb = tonumber(meminfo:match("MemTotal:%s+(%d+)%s+kB"))
-        if not kb then
-          return nil
-        end
-        return kb * 1024
-      end
-
-      local total_memory = total_memory_bytes()
-      local low_memory = (type(total_memory) == "number" and total_memory < four_gib) or false
-      local small_arm64 = (tooling.is_arm64() and low_memory) or false
+      local low_memory = lsp_servers.is_low_memory(lsp_servers.total_memory_bytes())
       local lemminx_jar = vim.fn.expand("~/.local/share/lemminx/lemminx.jar")
       local lemminx_available = vim.fn.filereadable(lemminx_jar) == 1
       local clangd_link = vim.fn.expand("~/.local/share/clangd/bin/clangd")
@@ -140,149 +105,42 @@ return {
         end
       end
 
-      local servers = {
-        "lua_ls",
-        "pyright",
-        "puppet",
-        "ruby_lsp",
-      }
-      if java_available and not small_arm64 then
-        table.insert(servers, "groovyls")
-      end
-      if not is_aarch64 then
-        table.insert(servers, "clangd")
-        table.insert(servers, "lemminx")
-      end
-      if vim.fn.executable("npm") == 1 then
-        vim.list_extend(servers, {
-          "jsonls",
-          "yamlls",
-          "ts_ls",
-          "html",
-          "bashls",
-          "dockerls",
-          "docker_compose_language_service",
-        })
-      end
+      local servers, mason_servers = lsp_servers.select({
+        has_npm = vim.fn.executable("npm") == 1,
+        has_java = java_available,
+        is_arm64 = tooling.is_arm64(),
+        is_linux_arm64 = is_aarch64,
+        is_freebsd = is_freebsd,
+        low_memory = low_memory,
+      })
 
-      local function without_servers(list, excluded)
-        local filtered = {}
-        for _, server in ipairs(list) do
-          if not excluded[server] then
-            filtered[#filtered + 1] = server
-          end
-        end
-        return filtered
-      end
-
-      local mason_servers = servers
-      if is_freebsd then
-        mason_servers = without_servers(mason_servers, {
-          clangd = true,
-          lua_ls = true,
-        })
-      end
-
-      local fallback_map = {
-        lua_ls = "lua-language-server",
-        jsonls = "json-lsp",
-        yamlls = "yaml-language-server",
-        ts_ls = "typescript-language-server",
-        html = "html-lsp",
-        bashls = "bash-language-server",
-        ruby_lsp = "ruby-lsp",
-        puppet = "puppet-language-server",
-        dockerls = "dockerfile-language-server",
-        docker_compose_language_service = "docker-compose-language-service",
-        groovyls = "groovy-language-server",
-      }
-
-      local function mason_lsp_packages()
-        local ok_mappings, mappings = pcall(mason_lspconfig.get_mappings)
-        local mapping = ok_mappings and mappings.lspconfig_to_package or fallback_map
-        local out = {}
-        local seen = {}
-        for _, server in ipairs(mason_servers) do
-          local pkg = mapping[server] or server
-          if pkg and not seen[pkg] then
-            seen[pkg] = true
-            table.insert(out, pkg)
-          end
-        end
-        return out, ok_mappings and nil or tostring(mappings)
-      end
-
-      local function log_line(msg)
-        local path = vim.fn.stdpath("state") .. "/mason-sync.log"
-        vim.fn.writefile({ os.date("%F %T") .. " " .. msg }, path, "a")
-      end
-
+      local log_line = mason_sync.logger("mason-sync.log")
       log_line("mason-lspconfig loaded; data_dir=" .. vim.fn.stdpath("data"))
-      log_line("mason-lspconfig small_arm64=" .. tostring(small_arm64))
+      log_line("mason-lspconfig low_memory=" .. tostring(low_memory))
 
       vim.api.nvim_create_user_command("MasonLspInstallSync", function()
         log_line("MasonLspInstallSync start")
-        log_line("MasonLspInstallSync npm=" .. tostring(vim.fn.executable("npm") == 1))
         log_line("MasonLspInstallSync servers=" .. table.concat(servers, ", "))
         log_line("MasonLspInstallSync mason_servers=" .. table.concat(mason_servers, ", "))
 
-        local packages, err = mason_lsp_packages()
-        if not packages or #packages == 0 then
-          log_line("MasonLspInstallSync no packages (" .. (err or "empty list") .. ")")
-          return
+        local ok_mappings, mappings = pcall(mason_lspconfig.get_mappings)
+        if not ok_mappings then
+          log_line("MasonLspInstallSync using fallback mapping (" .. tostring(mappings) .. ")")
         end
+        local packages = lsp_servers.mason_packages(mason_servers, ok_mappings and mappings.lspconfig_to_package or nil)
         log_line("MasonLspInstallSync packages=" .. table.concat(packages, ", "))
 
         local ok_registry, registry = pcall(require, "mason-registry")
         if not ok_registry then
+          log_line("MasonLspInstallSync registry missing")
           return
         end
-
-        local refreshed = false
-        registry.refresh(function()
-          refreshed = true
-        end)
-        vim.wait(60000, function()
-          return refreshed
-        end, 100)
-
-        local pending = 0
-        local to_install = {}
-        local done = false
-
-        local function finalize()
-          done = true
-        end
-
-        for _, name in ipairs(packages) do
-          local ok_pkg, pkg = pcall(registry.get_package, name)
-          if ok_pkg then
-            mason_sync.queue_install_or_update(name, pkg, to_install, function()
-              pending = pending + 1
-            end, function()
-              pending = pending - 1
-              if pending == 0 then
-                finalize()
-              end
-            end)
-          end
-        end
-
-        if pending == 0 then
-          finalize()
-        else
-          vim.wait(60000, function()
-            return done
-          end, 100)
-        end
-
-        if #to_install == 0 then
-          log_line("MasonLspInstallSync already installed")
-          return
-        end
-
-        vim.cmd("MasonInstall --sync " .. table.concat(to_install, " "))
-        log_line("MasonLspInstallSync changed=" .. table.concat(to_install, ", "))
+        log_line("MasonLspInstallSync registry_refreshed=" .. tostring(mason_sync.refresh_registry(registry)))
+        mason_sync.install_sync(registry, packages, {
+          log = function(msg)
+            log_line("MasonLspInstallSync " .. msg)
+          end,
+        })
       end, {})
 
       -- mason-lspconfig v2 has no handlers anymore: configure every server up
