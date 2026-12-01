@@ -25,11 +25,10 @@ local function close_and_focus(bufnr, force)
 
   local target = pick_non_tree_target(bufnr)
 
-  if force then
-    pcall(vim.cmd, "bdelete! " .. bufnr)
-  else
-    pcall(vim.cmd, "bdelete " .. bufnr)
-  end
+  -- vim.cmd is a callable table, which LuaLS rejects as a pcall target.
+  pcall(function()
+    vim.cmd((force and "bdelete! " or "bdelete ") .. bufnr)
+  end)
 
   if target and vim.api.nvim_buf_is_valid(target) and vim.bo[target].filetype ~= "NvimTree" then
     vim.cmd("buffer " .. target)
@@ -113,7 +112,9 @@ vim.api.nvim_create_user_command("Bx", function(opts)
     if not vim.bo.modified then
       return true
     end
-    return pcall(vim.cmd, force and "silent write!" or "silent write")
+    return pcall(function()
+      vim.cmd(force and "silent write!" or "silent write")
+    end)
   end
 
   if try_write(opts.bang) then
