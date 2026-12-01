@@ -134,6 +134,8 @@ M.default_mason_tools = {
   "shellcheck",
   "checkmake",
   "hadolint",
+  -- nvim-treesitter (main branch) builds parsers with the tree-sitter CLI.
+  "tree-sitter-cli",
 }
 
 local function without_tools(tools, excluded)
@@ -165,6 +167,7 @@ function M.filter_mason_tools(tools, opts)
       shfmt = true,
       shellcheck = true,
       hadolint = true,
+      ["tree-sitter-cli"] = true,
     })
   end
 
