@@ -65,14 +65,7 @@ return {
         return
       end
 
-      local refreshed = false
-      registry.refresh(function()
-        refreshed = true
-      end)
-      vim.wait(60000, function()
-        return refreshed
-      end, 100)
-      log_line("MasonToolsInstallSync registry_refreshed=" .. tostring(refreshed))
+      log_line("MasonToolsInstallSync registry_refreshed=" .. tostring(refresh_registry()))
 
       local tools = filtered_tools(false)
       if #tools == 0 then
@@ -120,13 +113,21 @@ return {
       log_line("MasonToolsInstallSync changed=" .. table.concat(to_install, ", "))
     end, {})
 
-    refresh_registry()
+    local mti = require("mason-tool-installer")
+    -- The plugin's own VimEnter hook must not run before the tool list is known.
+    mti.setup({ auto_update = false, run_on_start = false })
 
-    require("mason-tool-installer").setup({
-      ensure_installed = filtered_tools(false),
-      auto_update = false,
-      run_on_start = true,
-      start_delay = 2000,
-    })
+    -- Filtering via registry.has_package needs a refreshed registry. Refresh it
+    -- asynchronously so startup never blocks on the network, then install.
+    local ok_registry, registry = pcall(require, "mason-registry")
+    if not ok_registry then
+      return
+    end
+    registry.refresh(vim.schedule_wrap(function()
+      mti.setup({ ensure_installed = filtered_tools(false) })
+      vim.defer_fn(function()
+        mti.check_install(false)
+      end, 2000)
+    end))
   end,
 }
