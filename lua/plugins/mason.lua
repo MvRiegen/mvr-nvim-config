@@ -46,9 +46,8 @@ return {
       local lsp = vim.lsp
       local mason_lspconfig = require("mason-lspconfig")
       local uv = vim.uv or vim.loop
-      local uname = uv.os_uname()
-      local machine = uname and type(uname.machine) == "string" and uname.machine:lower() or ""
-      local is_aarch64 = machine == "aarch64" or machine == "arm64"
+      -- Only Linux arm64 needs the clangd/lemminx workarounds; Apple Silicon gets Mason builds.
+      local is_aarch64 = tooling.is_linux_arm64()
       local is_freebsd = tooling.is_freebsd()
       local four_gib = 4 * 1024 * 1024 * 1024
 
@@ -85,7 +84,7 @@ return {
 
       local total_memory = total_memory_bytes()
       local low_memory = (type(total_memory) == "number" and total_memory < four_gib) or false
-      local small_arm64 = (is_aarch64 and low_memory) or false
+      local small_arm64 = (tooling.is_arm64() and low_memory) or false
       local lemminx_jar = vim.fn.expand("~/.local/share/lemminx/lemminx.jar")
       local lemminx_available = vim.fn.filereadable(lemminx_jar) == 1
       local clangd_link = vim.fn.expand("~/.local/share/clangd/bin/clangd")

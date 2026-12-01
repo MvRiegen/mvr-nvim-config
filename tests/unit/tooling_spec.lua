@@ -93,6 +93,25 @@ describe("config.tooling", function()
     assert.are.same({ false, false, false }, results)
   end)
 
+  it("treats only Linux on arm64 as linux arm64", function()
+    -- given
+    local systems = {
+      { "Linux", "aarch64" },
+      { "linux", "arm64" },
+      { "Darwin", "arm64" },
+      { "Linux", "x86_64" },
+      { nil, "aarch64" },
+    }
+
+    -- when
+    local results = vim.tbl_map(function(system)
+      return tooling.is_linux_arm64_system(system[1], system[2])
+    end, systems)
+
+    -- then
+    assert.are.same({ true, true, false, false, false }, results)
+  end)
+
   it("detects FreeBSD system names", function()
     -- given
     local system_names = { "FreeBSD", "freebsd", "Linux", nil }

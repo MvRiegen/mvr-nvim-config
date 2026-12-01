@@ -39,6 +39,16 @@ function M.is_arm64()
   return M.is_arm64_machine(machine_arch())
 end
 
+-- Linux on arm64 (e.g. Raspberry Pi) lacks Mason builds for some tools; macOS on
+-- Apple Silicon does not, so it must not be treated the same way.
+function M.is_linux_arm64_system(sysname, machine)
+  return type(sysname) == "string" and sysname:lower() == "linux" and M.is_arm64_machine(machine)
+end
+
+function M.is_linux_arm64()
+  return M.is_linux_arm64_system(system_name(), machine_arch())
+end
+
 function M.is_freebsd_system(sysname)
   return type(sysname) == "string" and sysname:lower() == "freebsd"
 end

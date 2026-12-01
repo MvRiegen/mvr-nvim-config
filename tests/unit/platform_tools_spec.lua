@@ -36,7 +36,7 @@ local function with_platform_env(env, fn)
   local notifications = {}
 
   rawset(vim.uv, "os_uname", function()
-    return { machine = env.machine }
+    return { machine = env.machine, sysname = env.sysname or "Linux" }
   end)
   vim.fn.expand = env.expand or function(path)
     return path
@@ -119,6 +119,20 @@ describe("plugins.platform-tools", function()
   it("skips sync installation outside aarch64", function()
     -- given
     with_platform_env({ machine = "x86_64" }, function(commands, notifications)
+      local spec = dofile(root .. "/lua/plugins/platform-tools.lua")
+      spec.config()
+
+      -- when
+      commands.PlatformToolsInstallSync()
+
+      -- then
+      assert.are.same({}, notifications)
+    end)
+  end)
+
+  it("skips installation on macOS arm64", function()
+    -- given
+    with_platform_env({ machine = "arm64", sysname = "Darwin" }, function(commands, notifications)
       local spec = dofile(root .. "/lua/plugins/platform-tools.lua")
       spec.config()
 

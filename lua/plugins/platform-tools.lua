@@ -1,7 +1,4 @@
-local function is_aarch64()
-  local uname = (vim.uv or vim.loop).os_uname()
-  return uname and uname.machine == "aarch64"
-end
+local tooling = require("config.tooling")
 
 local function ensure_dir(path)
   if vim.fn.isdirectory(path) == 0 then
@@ -151,7 +148,7 @@ local function link_clangd(cfg)
 end
 
 local function run_install(sync)
-  if not is_aarch64() then
+  if not tooling.is_linux_arm64() then
     return
   end
 
