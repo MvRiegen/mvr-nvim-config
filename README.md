@@ -24,7 +24,7 @@ Personal Neovim configuration with a clean, practical LSP/format/lint setup.
     only auto-skips Mason install of luacheck if `cl` is missing)
   - on FreeBSD, several Mason binary packages are skipped automatically;
     install `stylua`, `luacheck`, `shfmt`, `shellcheck`, `hadolint`,
-    `tree-sitter`, `lua-language-server`, and `clangd` from packages/ports
+    `tree-sitter-cli`, `lua-language-server`, and `clangd` from packages/ports
     if needed;
     `ruff` can be built by Mason when Rust/Cargo is installed
 
