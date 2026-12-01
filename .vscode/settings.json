@@ -25,5 +25,5 @@
     "text": "The <subject> should be a brief summary of the changes made in the commit."
     }
   ],
-  "makefile.configureOnOpen": false
+  "makefile.configureOnOpen": true
 }
