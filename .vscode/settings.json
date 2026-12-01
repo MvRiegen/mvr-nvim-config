@@ -25,5 +25,6 @@
     "text": "The <subject> should be a brief summary of the changes made in the commit."
     }
   ],
-  "makefile.configureOnOpen": true
+  "makefile.configureOnOpen": true,
+  "stylua.targetReleaseVersion": "latest"
 }
