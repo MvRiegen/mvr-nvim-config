@@ -1,9 +1,9 @@
 vim.opt.mouse = "a"
 
 -- Nvim-Tree
-vim.keymap.set("n", "<leader>s", ":NvimTreeToggle<CR>", { noremap = true, silent = true, desc = "NvimTree toggle" })
-vim.keymap.set("n", "<leader>d", ":NvimTreeFocus<CR>", { noremap = true, silent = true, desc = "NvimTree focus" })
-vim.keymap.set("n", "<leader>c", ":NvimTreeClose<CR>", { noremap = true, silent = true, desc = "NvimTree close" })
+vim.keymap.set("n", "<leader>s", "<cmd>NvimTreeToggle<cr>", { silent = true, desc = "NvimTree toggle" })
+vim.keymap.set("n", "<leader>d", "<cmd>NvimTreeFocus<cr>", { silent = true, desc = "NvimTree focus" })
+vim.keymap.set("n", "<leader>c", "<cmd>NvimTreeClose<cr>", { silent = true, desc = "NvimTree close" })
 
 -- Quick quit: close NvimTree if open, then quit all
 local function smart_quit()

@@ -126,6 +126,7 @@ describe("plugins.nvim-lint", function()
       -- then
       assert.are.same({ "BufEnter", "BufWritePost" }, autocmd.events)
       assert.are.equal("function", type(autocmd.opts.callback))
+      assert.are.equal("number", type(autocmd.opts.group))
     end)
   end)
 end)

@@ -31,6 +31,7 @@ return {
     end
 
     vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost" }, {
+      group = vim.api.nvim_create_augroup("mvr_lint", { clear = true }),
       callback = try_lint,
     })
   end,

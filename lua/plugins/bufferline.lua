@@ -52,6 +52,7 @@ local function cleanup_empty_buffers()
 end
 
 vim.api.nvim_create_autocmd("BufEnter", {
+  group = vim.api.nvim_create_augroup("mvr_cleanup_empty_buffers", { clear = true }),
   callback = cleanup_empty_buffers,
 })
 

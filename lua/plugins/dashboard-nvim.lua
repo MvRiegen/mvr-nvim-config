@@ -5,6 +5,7 @@ return {
     -- hyper.lua crashes on <CR> over lines without punctuation (e.g. the
     -- "empty project"/"empty files" placeholders) on Windows, so skip those.
     vim.api.nvim_create_autocmd("User", {
+      group = vim.api.nvim_create_augroup("mvr_dashboard_cr", { clear = true }),
       pattern = "DashboardLoaded",
       callback = function()
         local buf = vim.api.nvim_get_current_buf()

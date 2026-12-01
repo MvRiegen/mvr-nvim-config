@@ -20,6 +20,7 @@ vim.opt.smartcase = true
 
 -- Highlight yank for feedback
 vim.api.nvim_create_autocmd("TextYankPost", {
+  group = vim.api.nvim_create_augroup("mvr_yank_highlight", { clear = true }),
   callback = function()
     vim.hl.on_yank()
   end,

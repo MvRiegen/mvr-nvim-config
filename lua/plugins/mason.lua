@@ -235,6 +235,7 @@ return {
       end
 
       vim.api.nvim_create_autocmd("User", {
+        group = vim.api.nvim_create_augroup("mvr_platform_ls", { clear = true }),
         pattern = "PlatformToolsUpdated",
         callback = refresh_platform_ls,
       })
