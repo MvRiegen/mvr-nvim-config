@@ -30,11 +30,9 @@ return {
   end,
   dependencies = {
     { "nvim-lua/plenary.nvim" },
-    -- optional picker
-    { "nvim-telescope/telescope.nvim", version = "0.2.2" },
-    -- optional picker
-    { "ibhagwan/fzf-lua" },
     { "Shatur/neovim-session-manager" },
+    -- The telescope picker requires telescope.nvim on demand, which lazy.nvim
+    -- loads then; listing it here would load it at every startup.
   },
   event = "VimEnter",
   priority = 100,

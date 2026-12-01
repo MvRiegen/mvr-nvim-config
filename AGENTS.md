@@ -42,8 +42,8 @@ make test      # plenary-busted over tests/unit (tests/minimal_init.lua)
 
 ## Architecture
 
-- `init.lua` requires `config.lazy`, `config.keymaps`, `config.telescope`,
-  then sets UI options and diagnostics inline.
+- `init.lua` requires `config.lazy` and `config.keymaps`, then sets UI options
+  and diagnostics inline.
 - `lua/config/lazy.lua` bootstraps lazy.nvim and imports every spec in
   `lua/plugins/` (one file per plugin, each returns a lazy spec).
   `lazy-lock.json` pins versions, and Renovate updates it.
