@@ -212,7 +212,7 @@ describe("config.tooling", function()
     })
 
     -- then
-    assert.are.same({ "ruff", "prettier" }, filtered)
+    assert.are.same({ "prettier" }, filtered)
   end)
 
   it("keeps string commands unchanged when unwrapping", function()

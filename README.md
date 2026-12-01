@@ -23,9 +23,8 @@ Personal Neovim configuration with a clean, practical LSP/format/lint setup.
   - on Windows, `luacheck` needs MSVC `cl` in `PATH` for build (this config
     only auto-skips Mason install of luacheck if `cl` is missing)
   - on FreeBSD, several Mason binary packages are skipped automatically;
-    install `stylua`, `luacheck`, `shfmt`, `shellcheck`, `hadolint`,
-    `lua-language-server`, and `clangd` from packages/ports if needed;
-    `ruff` can be built by Mason when Rust/Cargo is installed
+    install `stylua`, `ruff`, `luacheck`, `shfmt`, `shellcheck`, `hadolint`,
+    `lua-language-server`, and `clangd` from packages/ports if needed
   - on Linux arm64 and FreeBSD, lemminx (XML LSP) runs as a Java jar that the
     config downloads itself, so it needs `java` in `PATH`
   - on FreeBSD, Treesitter parsers need the CLI package (`devel/tree-sitter`
