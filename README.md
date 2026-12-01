@@ -26,6 +26,8 @@ Personal Neovim configuration with a clean, practical LSP/format/lint setup.
     install `stylua`, `luacheck`, `shfmt`, `shellcheck`, `hadolint`,
     `lua-language-server`, and `clangd` from packages/ports if needed;
     `ruff` can be built by Mason when Rust/Cargo is installed
+  - on Linux arm64 and FreeBSD, lemminx (XML LSP) runs as a Java jar that the
+    config downloads itself, so it needs `java` in `PATH`
   - on FreeBSD, Treesitter parsers need the CLI package (`devel/tree-sitter`
     is only the library): `pkg install tree-sitter-cli`
 

@@ -162,6 +162,21 @@ describe("plugins.platform-tools", function()
     end)
   end)
 
+  it("installs only lemminx on FreeBSD", function()
+    -- given
+    with_platform_env({ machine = "amd64", sysname = "FreeBSD" }, function(commands, notifications)
+      local spec = dofile(root .. "/lua/plugins/platform-tools.lua")
+      spec.config()
+
+      -- when
+      commands.PlatformToolsInstallSync()
+
+      -- then
+      assert.is_true(contains_text(notifications, "failed to download a valid lemminx jar"))
+      assert.is_false(contains_text(notifications, "clangd"))
+    end)
+  end)
+
   it("prefers curl over wget for synchronous downloads", function()
     -- given
     local used_cmd

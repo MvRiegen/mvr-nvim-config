@@ -210,13 +210,15 @@ return {
         end
       end
 
+      -- lemminx comes from platform-tools on Linux arm64 and FreeBSD, clangd only
+      -- on Linux arm64 (FreeBSD's clangd is set up above).
       local function refresh_platform_ls()
-        if not is_aarch64 then
+        if not is_aarch64 and not is_freebsd then
           return
         end
 
-        local lemminx_ready = vim.fn.filereadable(lemminx_jar) == 1
-        local refreshed_clangd_cmd = resolve_clangd_cmd()
+        local lemminx_ready = java_available and vim.fn.filereadable(lemminx_jar) == 1
+        local refreshed_clangd_cmd = is_aarch64 and resolve_clangd_cmd() or nil
 
         if lemminx_ready then
           lsp.config("lemminx", {

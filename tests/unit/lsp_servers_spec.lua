@@ -56,15 +56,17 @@ describe("config.lsp_servers", function()
     assert.is_false(contains(servers, "lemminx"))
   end)
 
-  it("keeps clangd and lua_ls out of Mason on FreeBSD", function()
+  it("keeps clangd, lua_ls and lemminx out of Mason on FreeBSD", function()
     -- when
     local servers, mason_servers = lsp_servers.select(env({ is_freebsd = true }))
 
     -- then
     assert.is_true(contains(servers, "clangd"))
     assert.is_true(contains(servers, "lua_ls"))
+    assert.is_true(contains(servers, "lemminx"))
     assert.is_false(contains(mason_servers, "clangd"))
     assert.is_false(contains(mason_servers, "lua_ls"))
+    assert.is_false(contains(mason_servers, "lemminx"))
     assert.is_true(contains(mason_servers, "pyright"))
   end)
 

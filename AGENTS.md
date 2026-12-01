@@ -69,8 +69,9 @@ make test      # plenary-busted over tests/unit (tests/minimal_init.lua)
   - `session_manager.lua` and `startup.lua` (clean-session flags
     `vim.g.no_session_autoload` / `NVIM_NO_SESSION`) support the matching
     plugin specs.
-- `lua/plugins/platform-tools.lua` installs tools that Mason can't provide on
-  Linux arm64 (lemminx, clangd), exposed via `:PlatformToolsInstallSync`.
+- `lua/plugins/platform-tools.lua` installs tools that Mason can't provide:
+  the lemminx jar on Linux arm64 and FreeBSD, the clangd symlink on Linux
+  arm64. Exposed via `:PlatformToolsInstallSync`.
 - Per-project overrides go through neoconf.nvim.
 
 ## Tests

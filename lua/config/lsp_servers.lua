@@ -62,7 +62,7 @@ end
 --- env fields (all booleans):
 ---   has_npm, has_java, is_arm64, is_linux_arm64, is_freebsd, low_memory
 --- Returns `servers` (everything to configure) and `mason_servers` (the subset
---- Mason installs; FreeBSD has no Mason builds of clangd and lua_ls).
+--- Mason installs; FreeBSD has no Mason builds of clangd, lua_ls and lemminx).
 function M.select(env)
   local servers = { "lua_ls", "pyright", "puppet", "ruby_lsp" }
 
@@ -84,7 +84,7 @@ function M.select(env)
   if env.is_freebsd then
     mason_servers = {}
     for _, server in ipairs(servers) do
-      if server ~= "clangd" and server ~= "lua_ls" then
+      if server ~= "clangd" and server ~= "lua_ls" and server ~= "lemminx" then
         table.insert(mason_servers, server)
       end
     end

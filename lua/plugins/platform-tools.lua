@@ -147,8 +147,11 @@ local function link_clangd(cfg)
   notify_platform_tools_updated()
 end
 
+-- Mason has no lemminx build for Linux arm64 and FreeBSD, so both get the Java
+-- uber-jar; the clangd symlink is only needed on Linux arm64.
 local function run_install(sync)
-  if not tooling.is_linux_arm64() then
+  local linux_arm64 = tooling.is_linux_arm64()
+  if not linux_arm64 and not tooling.is_freebsd() then
     return
   end
 
@@ -165,7 +168,9 @@ local function run_install(sync)
   local cfg = vim.tbl_deep_extend("force", defaults, vim.g.platform_tools or {})
 
   install_lemminx(cfg, sync)
-  link_clangd(cfg)
+  if linux_arm64 then
+    link_clangd(cfg)
+  end
 end
 
 return {
