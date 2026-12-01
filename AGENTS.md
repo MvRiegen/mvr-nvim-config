@@ -18,8 +18,9 @@ make test      # plenary-busted over tests/unit (tests/minimal_init.lua)
 - By default the Makefile runs everything inside the `Dockerfile.ci` image
   (built as `$(CI_IMAGE)`, default `nvim-linux`, with the repo mounted at
   `/work`). No local luarocks/MSVC/LuaLS is needed, which matters on Windows
-  where building luacheck is painful. `make test` clones plenary (pinned to
-  `PLENARY_REV`) inside the container with an isolated HOME/XDG setup.
+  where building luacheck is painful. `make test` runs with an isolated HOME/XDG
+  setup and keeps plenary (pinned to `PLENARY_REV`) in the Docker volume
+  `$(PLENARY_VOLUME)`; `docker volume rm nvim-config-plenary` resets it.
 - On Windows, `make lint` and `make luals` only work through Docker (the
   default). `make USE_DOCKER=0 test` is fine locally.
 - `make USE_DOCKER=0 <target>` runs with local tools instead. Then `luacheck`

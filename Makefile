@@ -3,6 +3,8 @@
 # Use `make USE_DOCKER=0 <target>` to run with locally installed tools instead.
 USE_DOCKER ?= 1
 CI_IMAGE ?= nvim-linux
+# Docker volume that keeps the plenary checkout between `make test` runs.
+PLENARY_VOLUME ?= nvim-config-plenary
 PLENARY_REV := 74b06c6c75e4eeb3108ec01852001636d85a932b
 
 MINIMAL_INIT := tests/minimal_init.lua
@@ -34,16 +36,19 @@ LUALS_CMD := $(DOCKER_RUN) sh -ec 'export VIMRUNTIME="$$(nvim --clean --headless
 # The script below is single-quoted for sh, so the unit command needs double quotes inside.
 DOCKER_UNIT_CMD := PlenaryBustedDirectory tests/unit { minimal_init = \"$(MINIMAL_INIT)\" }
 
-# Same isolated-HOME setup as the Jenkins Unit stage; plenary is cloned fresh in the container.
+# Same isolated-HOME setup as the Jenkins Unit stage. plenary lives in the
+# $(PLENARY_VOLUME) volume: cloned once, fetched only when PLENARY_REV is new.
 TEST_SCRIPT := \
 	export HOME=/tmp/home XDG_CONFIG_HOME=/tmp/config XDG_DATA_HOME=/tmp/data \
-	  XDG_STATE_HOME=/tmp/state XDG_CACHE_HOME=/tmp/cache PLENARY_PATH=/tmp/plenary.nvim; \
+	  XDG_STATE_HOME=/tmp/state XDG_CACHE_HOME=/tmp/cache PLENARY_PATH=/cache/plenary.nvim; \
 	mkdir -p $$HOME $$XDG_CONFIG_HOME $$XDG_DATA_HOME $$XDG_STATE_HOME $$XDG_CACHE_HOME; \
-	git clone -q --filter=blob:none https://github.com/nvim-lua/plenary.nvim $$PLENARY_PATH; \
+	[ -d $$PLENARY_PATH/.git ] || git clone -q --filter=blob:none https://github.com/nvim-lua/plenary.nvim $$PLENARY_PATH; \
+	git -C $$PLENARY_PATH cat-file -e "$(PLENARY_REV)^{commit}" 2>/dev/null || git -C $$PLENARY_PATH fetch -q origin; \
 	git -C $$PLENARY_PATH checkout -q $(PLENARY_REV); \
 	nvim --headless -u $(MINIMAL_INIT) -c "$(DOCKER_UNIT_CMD)"
 
-TEST_CMD := $(DOCKER_RUN) sh -ec '$(TEST_SCRIPT)'
+TEST_CMD := MSYS_NO_PATHCONV=1 docker run --rm -v "$(CURDIR):/work" -v "$(PLENARY_VOLUME):/cache" -w /work \
+	$(CI_IMAGE) sh -ec '$(TEST_SCRIPT)'
 
 else
 
