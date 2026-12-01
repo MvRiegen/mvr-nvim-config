@@ -201,7 +201,8 @@ describe("config.tooling", function()
 
   it("removes Mason packages unsupported on FreeBSD", function()
     -- given
-    local tools = { "stylua", "ruff", "luacheck", "prettier", "shfmt", "shellcheck", "hadolint", "tree-sitter-cli" }
+    local tools =
+      { "stylua", "ruff", "luacheck", "prettier", "shfmt", "shellcheck", "hadolint", "checkmake", "tree-sitter-cli" }
 
     -- when
     local filtered = tooling.filter_mason_tools(tools, {

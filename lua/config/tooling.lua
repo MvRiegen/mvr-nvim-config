@@ -168,6 +168,7 @@ function M.filter_mason_tools(tools, opts)
       shfmt = true,
       shellcheck = true,
       hadolint = true,
+      checkmake = true,
       ["tree-sitter-cli"] = true,
     })
   end
