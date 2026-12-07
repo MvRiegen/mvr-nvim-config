@@ -206,4 +206,28 @@ function M.is_executable(cmd)
   return vim.fn.executable(cmd) == 1
 end
 
+-- Returns PATH with Mason's bin dir in front, or nil when it is already there.
+-- Mason itself only does this once it is loaded (VimEnter); nvim-treesitter needs
+-- the Mason tree-sitter CLI earlier, when `nvim file.py` triggers a parser install.
+function M.path_with_mason_bin(path, bin_dir, is_windows)
+  local sep = is_windows and ";" or ":"
+  path = path or ""
+  for entry in vim.gsplit(path, sep, { plain = true }) do
+    if entry == bin_dir then
+      return nil
+    end
+  end
+  if path == "" then
+    return bin_dir
+  end
+  return bin_dir .. sep .. path
+end
+
+function M.add_mason_bin_to_path()
+  local new_path = M.path_with_mason_bin(vim.env.PATH, vim.fn.stdpath("data") .. "/mason/bin", M.is_windows())
+  if new_path then
+    vim.env.PATH = new_path
+  end
+end
+
 return M

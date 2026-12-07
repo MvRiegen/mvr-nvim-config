@@ -349,4 +349,24 @@ describe("config.tooling", function()
     assert.is_false(contains(loaded.mason_tools, "luacheck"))
     assert.is_false(contains(loaded.mason_tools, "stylua"))
   end)
+
+  it("prepends the Mason bin dir to PATH", function()
+    -- when
+    local unix = tooling.path_with_mason_bin("/usr/bin:/bin", "/home/u/mason/bin", false)
+    local windows = tooling.path_with_mason_bin("C:\\Windows", "C:/u/mason/bin", true)
+    local empty = tooling.path_with_mason_bin("", "/m/bin", false)
+
+    -- then
+    assert.are.equal("/home/u/mason/bin:/usr/bin:/bin", unix)
+    assert.are.equal("C:/u/mason/bin;C:\\Windows", windows)
+    assert.are.equal("/m/bin", empty)
+  end)
+
+  it("leaves PATH alone when the Mason bin dir is already on it", function()
+    -- when
+    local result = tooling.path_with_mason_bin("/usr/bin:/m/bin", "/m/bin", false)
+
+    -- then
+    assert.is_nil(result)
+  end)
 end)

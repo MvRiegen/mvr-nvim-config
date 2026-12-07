@@ -26,6 +26,7 @@ local function config()
     vim.notify("nvim-treesitter is still on the old master branch, run :Lazy sync", vim.log.levels.WARN)
     return
   end
+  require("config.tooling").add_mason_bin_to_path()
   ts.install(ensure_installed)
 
   vim.api.nvim_create_autocmd("FileType", {
@@ -36,7 +37,9 @@ local function config()
         return
       end
 
-      if vim.treesitter.language.add(lang) then
+      -- A parser without highlight queries (e.g. a leftover from the old master branch) would
+      -- start Treesitter and switch off regex syntax, leaving the buffer without any highlighting.
+      if vim.treesitter.language.add(lang) and vim.treesitter.query.get(lang, "highlights") then
         vim.treesitter.start(args.buf, lang)
       elseif vim.tbl_contains(ts.get_available(), lang) then
         -- Replacement for the old auto_install: highlighting starts on the next open.
